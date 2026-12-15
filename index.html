@@ -84,6 +84,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,4vw,48px) max(16px,4vw);d
 .rsub{text-align:center;color:var(--mute);margin:8px 0 28px}
 .best{display:grid;gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(16px,2.4vw,28px);border-radius:16px;background:rgb(255 255 255/.04);box-shadow:inset 0 0 0 1px var(--line)}
 @media(min-width:760px){.best{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+video{-webkit-touch-callout:none}
 .best .vid{max-width:300px;width:100%;margin:0 auto}
 .tag{display:inline-flex;padding:7px 14px;border-radius:999px;background:var(--ink);color:#000;font-size:13px;font-weight:700}
 .best h3{font-size:clamp(28px,3.4vw,42px);text-transform:uppercase;margin-top:14px}
@@ -255,7 +256,7 @@ const CLIENTS=[
   {t:'The family that won at Waterloo',n:'Opening minute of a 9-minute VSL',src:'videos/zander-2.mp4',poster:'videos/zander-2.jpg'},
   {t:'Mrs. Lim wakes at 5:15am',n:'Opening minute of a 7-minute VSL',src:'videos/zander-3.mp4',poster:'videos/zander-3.jpg'}]}
 ];
-const vid=(v,label,txt=label)=>`<div class="vid">${v.src?`<video src="${esc(v.src)}"${v.poster?` poster="${esc(v.poster)}" preload="none"`:' preload="metadata"'} controls playsinline aria-label="${esc(label)}"></video>`:`<div class="ph"><i></i>${esc(txt)}</div>`}</div>`;
+const vid=(v,label,txt=label)=>`<div class="vid">${v.src?`<video src="${esc(v.src)}"${v.poster?` poster="${esc(v.poster)}" preload="none"`:' preload="metadata"'} controls controlslist="nodownload" playsinline aria-label="${esc(label)}"></video>`:`<div class="ph"><i></i>${esc(txt)}</div>`}</div>`;
 $('best').innerHTML=`${vid(BEST,'Best performing video')}<div><span class="tag">Best performing video</span><h3>${esc(BEST.title)}</h3><p>${esc(BEST.client)} · ${esc(BEST.platform)}</p><div class="stats">${BEST.stats.map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></div>`;
 $('clients').innerHTML=CLIENTS.map(c=>`<div class="client"><div class="ch"><h3>${esc(c.name)}</h3><span>${esc(c.tag||'Client')}${c.vids.some(v=>v.src)?` · ${c.vids.length} videos`:''}</span></div><div class="vids${c.cls?` ${c.cls}`:''}">${c.vids.map((v,k)=>`<figure>${vid(v,v.t||`Video ${k+1}`,'')}<figcaption>${esc(v.t||`Video ${k+1}`)}${v.n?`<small>${esc(v.n)}</small>`:''}</figcaption></figure>`).join('')}</div></div>`).join('');
 
@@ -280,6 +281,9 @@ $('exp').innerHTML=[
  ['Creative Assistant','Ravinas Creatives','May 2025 – Sep 2025','Editing content for TikTok, writing scripts and admin work.']
 ].map(([t,c,d,x])=>`<li><b>${t}</b><span>${c} · ${d}</span><p>${x}</p></li>`).join('');
 
+
+/* no "Save video as" on right-click or long-press */
+document.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
 
 /* one video at a time: stop the others and free their download, remembering where each one stopped */
 const spot=new Map();
