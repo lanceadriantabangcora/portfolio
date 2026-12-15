@@ -278,7 +278,17 @@ $('exp').innerHTML=[
 ].map(([t,c,d,x])=>`<li><b>${t}</b><span>${c} · ${d}</span><p>${x}</p></li>`).join('');
 
 
-document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()}),true);
+/* one video at a time: stop the others and free their download, remembering where each one stopped */
+const spot=new Map();
+document.addEventListener('play',e=>{
+ const on=e.target;
+ document.querySelectorAll('video').forEach(v=>{
+  if(v===on||(v.readyState===0&&v.networkState!==2))return;
+  if(v.currentTime&&!v.ended)spot.set(v,v.currentTime);
+  v.pause();v.load();
+ });
+ if(spot.has(on)){const t=spot.get(on);spot.delete(on);on.addEventListener('loadedmetadata',()=>{on.currentTime=t},{once:true})}
+},true);
 
 /* ---------- client feedback: paste each client's own words into quote; cards with no quote stay hidden ---------- */
 const FEEDBACK=[
