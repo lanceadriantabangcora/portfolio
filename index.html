@@ -84,7 +84,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,4vw,48px) max(16px,4vw);d
 .rsub{text-align:center;color:var(--mute);margin:8px 0 28px}
 .best{display:grid;gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(16px,2.4vw,28px);border-radius:16px;background:rgb(255 255 255/.04);box-shadow:inset 0 0 0 1px var(--line)}
 @media(min-width:760px){.best{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
-video{-webkit-touch-callout:none}
+
 .best .vid{max-width:300px;width:100%;margin:0 auto}
 .tag{display:inline-flex;padding:7px 14px;border-radius:999px;background:var(--ink);color:#000;font-size:13px;font-weight:700}
 .best h3{font-size:clamp(28px,3.4vw,42px);text-transform:uppercase;margin-top:14px}
@@ -107,6 +107,29 @@ video{-webkit-touch-callout:none}
 .r45 .vid{aspect-ratio:4/5}
 .vids small{display:block;margin-top:4px;color:var(--mute);font-size:13px;font-weight:400}
 .vid video{width:100%;height:100%;object-fit:cover;background:#000}
+.vid{container-type:inline-size;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.vid video{pointer-events:none}
+.vid button{appearance:none;border:0;padding:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vid svg{width:22px;height:22px;fill:currentColor}
+.vid .tap{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:end center;padding-bottom:80px}
+.vid:not(.used) .tap{padding-bottom:12%}
+.vid .tap:focus-visible{outline-offset:-4px;border-radius:14px}
+.tap i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.55);box-shadow:inset 0 0 0 1px rgb(255 255 255/.25);transition:opacity .2s}
+.vid.on .tap i{opacity:0}
+.vid.wait .tap i{opacity:1;background:none;box-shadow:none;border:3px solid rgb(255 255 255/.3);border-top-color:#fff;animation:spin .9s linear infinite}
+.vid.wait .tap svg{display:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+.bar{position:absolute;inset:auto 0 0;display:none;grid-template-columns:auto 1fr auto auto;align-items:center;padding:26px 8px 4px;background:linear-gradient(transparent,rgb(0 0 0/.75));transition:opacity .2s}
+.vid.used .bar{display:grid}
+.vid.on.idle:not(:has(:focus-visible)) .bar{opacity:0}
+.bar time{font-size:12px;font-variant-numeric:tabular-nums;padding-left:4px;color:#fff}
+.bar button{width:40px;height:40px;display:grid;place-items:center}
+.bar input{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:#fff;cursor:pointer}
+.bar .mu{grid-column:3}
+.bar .x{display:none}.vid.muted .mu .x{display:block}.vid.muted .mu .s{display:none}
+@container (max-width:170px){.tap i{width:44px;height:44px}.bar{padding:18px 4px 2px}.bar time{display:none}.bar button{width:36px;height:36px}.bar svg{width:19px;height:19px}}
+.vid:fullscreen{border-radius:0;background:#000;width:100%;height:100%;aspect-ratio:auto}
+.vid:fullscreen video{object-fit:contain}
 .ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:10px;text-align:center;color:var(--mute);font-size:13px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);background:radial-gradient(80% 55% at 50% 38%,rgb(255 255 255/.1),transparent 70%),repeating-linear-gradient(0deg,rgb(255 255 255/.025) 0 1px,transparent 1px 4px),#0d0d0d}
 .ph i{width:52px;height:52px;border-radius:50%;background:rgb(255 255 255/.12);display:grid;place-items:center}
 .ph i::after{content:"";border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent var(--ink);margin-left:4px}
@@ -256,7 +279,9 @@ const CLIENTS=[
   {t:'The family that won at Waterloo',n:'Opening minute of a 9-minute VSL',src:'videos/zander-2.mp4',poster:'videos/zander-2.jpg'},
   {t:'Mrs. Lim wakes at 5:15am',n:'Opening minute of a 7-minute VSL',src:'videos/zander-3.mp4',poster:'videos/zander-3.jpg'}]}
 ];
-const vid=(v,label,txt=label)=>`<div class="vid">${v.src?`<video src="${esc(v.src)}"${v.poster?` poster="${esc(v.poster)}" preload="none"`:' preload="metadata"'} controls controlslist="nodownload" playsinline aria-label="${esc(label)}"></video>`:`<div class="ph"><i></i>${esc(txt)}</div>`}</div>`;
+/* own player controls, so phone browsers show no menu with Download in it */
+const player=l=>`<button class="tap" type="button" aria-label="Play: ${esc(l)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></button><div class="bar"><input type="range" min="0" max="1000" value="0" aria-label="Position in video"><time>0:00</time><button class="mu" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="s" d="M15.5 8.5v7a4 4 0 0 0 0-7z"/><path class="x" d="m15 9.6 1.4-1.4 2.1 2.1 2.1-2.1L22 9.6l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg></button><button class="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14H3v7h7v-2H5zM3 10h2V5h5V3H3zm16 9h-5v2h7v-7h-2zM14 3v2h5v5h2V3z"/></svg></button></div>`;
+const vid=(v,label,txt=label)=>`<div class="vid">${v.src?`<video src="${esc(v.src)}"${v.poster?` poster="${esc(v.poster)}" preload="none"`:' preload="metadata"'} playsinline disablepictureinpicture aria-label="${esc(label)}"></video>${player(label)}`:`<div class="ph"><i></i>${esc(txt)}</div>`}</div>`;
 $('best').innerHTML=`${vid(BEST,'Best performing video')}<div><span class="tag">Best performing video</span><h3>${esc(BEST.title)}</h3><p>${esc(BEST.client)} · ${esc(BEST.platform)}</p><div class="stats">${BEST.stats.map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></div>`;
 $('clients').innerHTML=CLIENTS.map(c=>`<div class="client"><div class="ch"><h3>${esc(c.name)}</h3><span>${esc(c.tag||'Client')}${c.vids.some(v=>v.src)?` · ${c.vids.length} videos`:''}</span></div><div class="vids${c.cls?` ${c.cls}`:''}">${c.vids.map((v,k)=>`<figure>${vid(v,v.t||`Video ${k+1}`,'')}<figcaption>${esc(v.t||`Video ${k+1}`)}${v.n?`<small>${esc(v.n)}</small>`:''}</figcaption></figure>`).join('')}</div></div>`).join('');
 
@@ -283,7 +308,35 @@ $('exp').innerHTML=[
 
 
 /* no "Save video as" on right-click or long-press */
-document.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.vid'))e.preventDefault()});
+
+document.querySelectorAll('.vid').forEach(box=>{
+ const v=box.querySelector('video');if(!v)return;
+ const tap=box.querySelector('.tap'),seek=box.querySelector('input'),time=box.querySelector('time'),mu=box.querySelector('.mu'),name=tap.getAttribute('aria-label').slice(6);
+ const set=(c,on)=>box.classList.toggle(c,on),mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ let hide,drag=false;
+ const wake=()=>{set('idle',false);clearTimeout(hide);hide=setTimeout(()=>set('idle',true),2500)};
+ const state=()=>{set('on',!v.paused);tap.setAttribute('aria-label',(v.paused?'Play: ':'Pause: ')+name)};
+ const tick=()=>{if(!v.duration)return;if(!drag)seek.value=v.currentTime/v.duration*1000;time.textContent=`${mmss(v.currentTime)} / ${mmss(v.duration)}`;seek.setAttribute('aria-valuetext',time.textContent)};
+ tap.addEventListener('click',()=>{wake();v.paused?v.play().catch(()=>set('wait',false)):v.pause()});
+ v.addEventListener('play',()=>{set('used',true);set('wait',v.readyState<3);state();wake()});
+ v.addEventListener('pause',()=>{set('wait',false);state()});
+ v.addEventListener('waiting',()=>set('wait',!v.paused));
+ ['playing','canplay','error'].forEach(n=>v.addEventListener(n,()=>set('wait',false)));
+ v.addEventListener('emptied',()=>{set('used',false);set('wait',false);seek.value=0;state()});
+ ['timeupdate','loadedmetadata','seeked'].forEach(n=>v.addEventListener(n,tick));
+ seek.addEventListener('input',()=>{drag=true;wake();if(v.duration)v.currentTime=seek.value/1000*v.duration});
+ seek.addEventListener('change',()=>{drag=false});
+ mu.addEventListener('click',()=>{wake();v.muted=!v.muted});
+ v.addEventListener('volumechange',()=>{set('muted',v.muted);mu.setAttribute('aria-label',v.muted?'Unmute':'Mute')});
+ box.addEventListener('pointermove',wake);
+ box.querySelector('.fs').addEventListener('click',()=>{
+  wake();
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+ });
+});
 
 /* one video at a time: stop the others and free their download, remembering where each one stopped */
 const spot=new Map();
